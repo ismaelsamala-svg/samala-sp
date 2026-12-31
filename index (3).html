@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>SAMALA SP</title>
+<style>
+:root{--gold:#e5b83d;--bg:#090909;--panel:#151515;--muted:#9b9b9b;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+header{height:62px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#101010;position:sticky;top:0;z-index:3}
+.brand{font-size:21px;font-weight:900;letter-spacing:1.4px;color:var(--gold)}.brand span{color:#fff}
+#status{font-size:11px;color:var(--muted)}
+main{max-width:620px;margin:auto;padding:18px 14px 90px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}
+h2{font-size:20px;margin:0 0 7px;color:var(--gold)}p{color:var(--muted);font-size:13px;line-height:1.5}
+input{width:100%;padding:14px;margin:7px 0;background:#0d0d0d;color:#fff;border:1px solid #383838;border-radius:10px;outline:none}
+input:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:10px;background:var(--gold);color:#111;font-weight:800;padding:13px 16px;width:100%;margin-top:8px}
+.btn.secondary{background:#252525;color:var(--gold);border:1px solid #4b3c17}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.hidden{display:none!important}
+#app{display:none}
+.userline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.smallbtn{background:#252525;color:var(--gold);border:1px solid #454545;border-radius:9px;padding:9px 12px}
+#people{margin-top:12px}.person{padding:13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.person:last-child{border:0}.person b{font-size:14px}.person small{display:block;color:var(--muted);margin-top:4px}
+#chatBox{height:55vh;min-height:280px;overflow:auto;padding:12px;background:#0d0d0d;border:1px solid var(--line);border-radius:13px;margin:12px 0}
+.bubble{max-width:83%;padding:10px 12px;border-radius:13px;margin:8px 0;background:#242424;overflow-wrap:anywhere;font-size:14px}
+.bubble.mine{margin-left:auto;background:#5c4815;color:#fff}
+.bubble time{display:block;font-size:10px;color:#c9c9c9;margin-top:5px;text-align:right}
+#chatTitle{font-weight:800;color:var(--gold)}
+#notice{font-size:13px;color:#ffcf65;min-height:18px;margin-top:8px}
+footer{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#101010;border-top:1px solid var(--line);padding:11px;color:#777;font-size:11px}
+</style>
+</head>
+<body>
+<header><div class="brand">SAMALA <span>SP</span></div><div id="status">Ba a shiga ba</div></header>
+<main>
+<section id="auth" class="panel">
+<h2>Barka da zuwa SAMALA SP</h2><p>Ka shiga account ɗinka ko ka buɗe sabon account.</p>
+<input id="email" type="email" placeholder="Email ɗinka" autocomplete="email">
+<input id="password" type="password" placeholder="Password (aƙalla haruffa 6)" autocomplete="current-password">
+<div class="row"><button class="btn" id="loginBtn">Shiga</button><button class="btn secondary" id="registerBtn">Yi Register</button></div>
+<div id="notice"></div>
+</section>
+
+<section id="app">
+<div class="panel">
+<div class="userline"><div><h2 id="welcome">SAMALA SP</h2><p id="myHandle"></p></div><button class="smallbtn" id="logoutBtn">Fita</button></div>
+<input id="displayName" placeholder="Sunanka">
+<input id="username" placeholder="Username (misali ismael123)">
+<button class="btn" id="saveProfileBtn">Ajiye bayanan profile</button>
+<p>Ka nemi mutum ta username ɗinsa domin fara hira.</p>
+<div class="row"><input id="searchName" placeholder="Nemi username"><button class="smallbtn" id="searchBtn">Nema</button></div>
+<div id="people"></div>
+</div>
+<section id="chatPanel" class="panel hidden">
+<div class="userline"><div id="chatTitle">Hira</div><button class="smallbtn" id="closeChatBtn">Rufe</button></div>
+<div id="chatBox"></div>
+<div class="row"><input id="messageInput" placeholder="Rubuta saƙonka..."><button class="smallbtn" id="sendBtn">Aika</button></div>
+</section>
+</section>
+</main>
+<footer> SAMALA SP · BLACK &amp; GOLD </footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, get, set, push, onValue, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+// SAMALA SP Firebase project
+const firebaseConfig = {
+  apiKey: "AIzaSyBo-_NH9JHy_SjaJddb-PdI9bQLB8Vw7Zk",
+  authDomain: "samala-sp.firebaseapp.com",
+  databaseURL: "https://samala-sp-default-rtdb.firebaseio.com",
+  projectId: "samala-sp",
+  storageBucket: "samala-sp.firebasestorage.app",
+  messagingSenderId: "1063439891309",
+  appId: "1:1063439891309:web:ea47f96410d94d9f29f864",
+  measurementId: "G-6WMPM31WSF"
+};
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getDatabase(app);
+const $ = id => document.getElementById(id);
+let me = null, activeUid = null, stopMessages = null, myProfile = {};
+
+function say(t){$("notice").textContent=t}
+function cleanUsername(v){return v.trim().toLowerCase().replace(/[^a-z0-9_.]/g,"")}
+function showApp(user){
+  me=user;$("auth").classList.add("hidden");$("app").style.display="block";
+  $("status").textContent="An shiga";$("welcome").textContent="Barka da zuwa";
+  loadProfile();
+}
+async function loadProfile(){
+  if(!me)return;
+  const s=await get(ref(db,"users/"+me.uid));
+  myProfile=s.val()||{};
+  $("displayName").value=myProfile.name||"";
+  $("username").value=myProfile.username||"";
+  $("myHandle").textContent=myProfile.username?"@"+myProfile.username:me.email;
+}
+$("registerBtn").onclick=async()=>{
+ try{say("Ana ƙirƙirar account...");await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);say("An yi rajista.");}
+ catch(e){say(errorText(e))}
+};
+$("loginBtn").onclick=async()=>{
+ try{say("Ana shiga...");await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);say("");}
+ catch(e){say(errorText(e))}
+};
+function errorText(e){
+ const m={"auth/invalid-email":"Email ɗin bai dace ba.","auth/email-already-in-use":"An riga an yi amfani da wannan email.","auth/weak-password":"Password ya yi rauni; yi amfani da aƙalla haruffa 6.","auth/invalid-credential":"Email ko password ba daidai ba ne.","auth/network-request-failed":"Matsalar network."};
+ return m[e.code]||("Kuskure: "+e.message);
+}
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{if(u)showApp(u);else{$("auth").classList.remove("hidden");$("app").style.display="none";$("status").textContent="Ba a shiga ba";}});
+$("saveProfileBtn").onclick=async()=>{
+ try{
+  const name=$("displayName").value.trim(), username=cleanUsername($("username").value);
+  if(!name||username.length<3){say("Shigar da suna da username mai aƙalla haruffa 3.");return}
+  const old=myProfile.username;
+  if(old&&old!==username){say("Ba za a canza username daga nan ba. Yi amfani da username ɗin da ke account ɗinka.");return}
+  const uref=ref(db,"usernames/"+username), snap=await get(uref);
+  if(snap.exists()&&snap.val()!==me.uid){say("Wani ya riga ya mallaki wannan username.");return}
+  await set(uref,me.uid);
+  await update(ref(db,"users/"+me.uid),{name,username,updatedAt:Date.now()});
+  myProfile={...myProfile,name,username};$("myHandle").textContent="@"+username;say("An ajiye profile ɗinka.");
+ }catch(e){say(errorText(e))}
+};
+$("searchBtn").onclick=async()=>{
+ const username=cleanUsername($("searchName").value);
+ if(!username){$("people").textContent="Rubuta username.";return}
+ try{
+  const s=await get(ref(db,"usernames/"+username));
+  if(!s.exists()){$("people").textContent="Ba a samu wannan username ba.";return}
+  const uid=s.val();
+  if(uid===me.uid){$("people").textContent="Wannan username naka ne.";return}
+  $("people").innerHTML="";
+  const div=document.createElement("div");div.className="person";
+  const left=document.createElement("div");left.innerHTML="<b>@"+username+"</b><small>Mai amfani da SAMALA SP</small>";
+  const b=document.createElement("button");b.className="smallbtn";b.textContent="Fara hira";b.onclick=()=>openChat(uid,username);
+  div.append(left,b);$("people").append(div);
+ }catch(e){$("people").textContent=errorText(e)}
+};
+async function openChat(uid,username){
+ activeUid=uid;$("chatPanel").classList.remove("hidden");$("chatTitle").textContent="@"+username;$("chatBox").innerHTML="";
+ if(stopMessages)stopMessages();
+ const messagesRef=ref(db,"messages/"+me.uid);
+ stopMessages=onValue(messagesRef,snap=>{
+  const all=snap.val()||{};const items=Object.entries(all).map(([id,m])=>({id,...m}))
+   .filter(m=>(m.sender===me.uid&&m.recipient===uid)||(m.sender===uid&&m.recipient===me.uid))
+   .sort((a,b)=>(a.time||0)-(b.time||0));
+  $("chatBox").innerHTML="";
+  for(const m of items){
+   const d=document.createElement("div");d.className="bubble"+(m.sender===me.uid?" mine":"");
+   const body=document.createElement("div");body.textContent=m.text||"";
+   const tm=document.createElement("time");tm.textContent=m.time?new Date(m.time).toLocaleString():"";
+   d.append(body,tm);$("chatBox").append(d);
+  }
+  $("chatBox").scrollTop=$("chatBox").scrollHeight;
+ },e=>say("Ba a iya karanta saƙonni ba: "+e.message));
+}
+$("sendBtn").onclick=sendMessage;
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+async function sendMessage(){
+ const text=$("messageInput").value.trim();if(!text||!activeUid)return;
+ try{
+  const msg={sender:me.uid,recipient:activeUid,text,time:Date.now(),kind:"text"};
+  const id=push(ref(db,"messages/"+me.uid)).key;
+  const changes={};
+  changes["messages/"+me.uid+"/"+id]=msg;
+  changes["messages/"+activeUid+"/"+id]=msg;
+  await update(ref(db),changes);
+  $("messageInput").value="";
+ }catch(e){say("An kasa aika saƙo: "+e.message)}
+}
+$("closeChatBtn").onclick=()=>{$("chatPanel").classList.add("hidden");activeUid=null;if(stopMessages)stopMessages()};
+</script>
+</body>
+</html>
