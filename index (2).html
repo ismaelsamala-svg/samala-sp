@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090909">
+<title>SAMALA SP</title>
+<style>
+:root{--gold:#e5b83d;--gold2:#ffc928;--bg:#080808;--panel:#111;--panel2:#191919;--line:#292929;--muted:#a5a5a5;--green:#19c66a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f7;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+.app{max-width:520px;margin:auto;min-height:100dvh;background:var(--bg);position:relative;padding-bottom:76px}
+header{height:64px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090909;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;color:var(--gold);font-size:21px;letter-spacing:.4px}.crown{font-size:27px}
+.head-actions{display:flex;gap:8px}.iconbtn{width:39px;height:39px;border:1px solid #303030;background:#171717;color:var(--gold);border-radius:50%;font-size:18px}
+.page{padding:16px}.search{display:flex;align-items:center;background:#1b1b1b;border:1px solid #303030;border-radius:25px;padding:0 14px;margin:7px 0 14px}.search span{font-size:18px;color:#aaa}.search input{background:transparent;border:0;outline:0;color:white;padding:13px 10px;width:100%}
+.filters{display:flex;gap:8px;overflow:auto;padding-bottom:14px}.chip{border:1px solid #333;background:#171717;color:#ddd;border-radius:20px;padding:8px 15px;white-space:nowrap}.chip.active{background:var(--gold2);color:#171000;border-color:var(--gold2);font-weight:750}
+.chatrow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #202020;cursor:pointer}.avatar{width:51px;height:51px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#3b2b05,#171717);border:1.5px solid #9c771e;color:var(--gold);font-weight:800;font-size:18px;flex-shrink:0}.chatmeta{min-width:0;flex:1}.chatline{display:flex;justify-content:space-between;gap:8px}.chatname{font-weight:750}.time{font-size:11px;color:#aaa;white-space:nowrap}.preview{font-size:13px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.unread{background:var(--green);color:#07170d;border-radius:20px;min-width:20px;height:20px;text-align:center;font-size:11px;font-weight:800;padding:2px 6px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:70px;background:#101010;border-top:1px solid #333;display:flex;justify-content:space-around;z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:transparent;color:#888;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:55px;font-size:11px}nav button b{font-size:21px;font-weight:500}nav button.active{color:var(--gold)}
+.section-title{font-size:20px;font-weight:800;margin:5px 0 14px}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid #2b2b2b;border-radius:16px;padding:15px;margin:12px 0}
+.profile-top{display:flex;align-items:center;gap:13px}.bigavatar{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#302306;border:2px solid var(--gold);font-size:25px;color:var(--gold)}
+.setting{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid #242424}.setting:last-child{border:0}.setting .ico{width:34px;height:34px;border-radius:10px;background:#2a210b;color:var(--gold);display:grid;place-items:center;font-size:18px}.setting .words{flex:1}.setting strong{display:block}.setting small{color:#999}
+.chatview{display:none;position:fixed;inset:0;z-index:10;background:#080808;max-width:520px;margin:auto;flex-direction:column}.chathead{height:65px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#101010;border-bottom:1px solid #292929}.chathead .who{flex:1}.chathead small{color:var(--green)}.messages{flex:1;overflow:auto;padding:18px 13px;background:radial-gradient(circle at 20% 20%,#17130a 0,transparent 35%),#090909}.bubble{max-width:82%;padding:11px 13px;border-radius:15px;margin:8px 0;line-height:1.4;background:#222;border:1px solid #333}.bubble.mine{margin-left:auto;background:#27351f;border-color:#536c2c}.bubble time{display:block;text-align:right;color:#aaa;font-size:10px;margin-top:5px}.composer{display:flex;gap:8px;padding:10px;background:#111;border-top:1px solid #292929}.composer input{flex:1;min-width:0;background:#222;border:1px solid #383838;border-radius:22px;color:white;padding:12px;outline:0}.send{width:44px;border:0;border-radius:50%;background:var(--gold2);color:#1a1400;font-weight:900}
+.authwrap{min-height:100dvh;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at top,#2b2109,#080808 55%)}.authcard{width:100%;max-width:420px;background:#111;border:1px solid #49370e;border-radius:22px;padding:24px;box-shadow:0 15px 60px #000}.authbrand{text-align:center;font-size:27px;font-weight:900;color:var(--gold);margin-bottom:6px}.authsub{text-align:center;color:#aaa;margin-bottom:22px}.field{width:100%;background:#1b1b1b;border:1px solid #383838;color:white;padding:13px;border-radius:11px;margin:7px 0 12px;outline:0}.primary{width:100%;border:0;background:linear-gradient(100deg,#d5a62b,#ffda58);color:#211700;padding:13px;border-radius:12px;font-weight:850;margin-top:8px}.switch{border:0;background:none;color:var(--gold);padding:12px;width:100%}.error{color:#ff8e8e;font-size:13px;min-height:18px}
+.hidden{display:none!important}.empty{text-align:center;color:#999;padding:45px 15px}.goldline{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:12px 0}
+</style>
+</head>
+<body>
+<div id="auth" class="authwrap">
+ <div class="authcard">
+  <div class="authbrand">♛ SAMALA SP</div><div class="authsub">Chat • Connect • Share</div>
+  <h2 id="authTitle">Barka da zuwa</h2>
+  <div id="nameField" class="hidden"><label class="muted">Cikakken suna</label><input id="displayName" class="field" placeholder="Sunan ka"></div>
+  <label class="muted">Email</label><input id="email" class="field" type="email" placeholder="name@example.com">
+  <label class="muted">Password</label><input id="password" class="field" type="password" placeholder="Aƙalla haruffa 6">
+  <div id="authError" class="error"></div>
+  <button id="authSubmit" class="primary">Shiga account</button>
+  <button id="authSwitch" class="switch">Ba ka da account? Yi rajista</button>
+ </div>
+</div>
+<div id="app" class="app hidden">
+ <header><div class="brand"><span class="crown">♛</span> SAMALA SP</div><div class="head-actions"><button class="iconbtn" aria-label="Search" onclick="document.getElementById('search').focus()">⌕</button><button class="iconbtn" aria-label="More" onclick="showPage('settings')">⋮</button></div></header>
+ <main id="main" class="page"></main>
+ <nav>
+  <button data-page="chats" class="active" onclick="showPage('chats')"><b>☏</b>Saƙo</button>
+  <button data-page="calls" onclick="showPage('calls')"><b>☎</b>Kira</button>
+  <button data-page="status" onclick="showPage('status')"><b>◉</b>Status</button>
+  <button data-page="groups" onclick="showPage('groups')"><b>♧</b>Rukuni</button>
+  <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Saiti</button>
+ </nav>
+</div>
+<div id="chatView" class="chatview">
+ <div class="chathead"><button class="iconbtn" onclick="closeChat()">‹</button><div class="avatar">SP</div><div class="who"><strong id="chatTitle">Sabuwar hira</strong><br><small>Ba a haɗa ba tukuna</small></div><button class="iconbtn">☎</button><button class="iconbtn">⋮</button></div>
+ <div id="messages" class="messages"><div class="empty">Saƙonninka za su bayyana a nan idan an haɗa tsarin hira.</div></div>
+ <div class="composer"><button class="iconbtn">☺</button><input id="messageInput" placeholder="Rubuta saƙo..."><button class="iconbtn">📎</button><button class="send" onclick="demoSend()">➤</button></div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyBo-_NH9JHy_SjaJddb-PdI9bQLB8Vw7Zk",
+ authDomain:"samala-sp.firebaseapp.com",
+ databaseURL:"https://samala-sp-default-rtdb.firebaseio.com",
+ projectId:"samala-sp",
+ storageBucket:"samala-sp.firebasestorage.app",
+ messagingSenderId:"1063439891309",
+ appId:"1:1063439891309:web:ea47f96410d94d9f29f864",
+ measurementId:"G-6WMPM31WSF"
+};
+const appFirebase=initializeApp(firebaseConfig);
+const auth=getAuth(appFirebase);
+let registering=false,currentUser=null;
+const $=id=>document.getElementById(id);
+function authMode(){registering=!registering;$('authTitle').textContent=registering?'Ƙirƙiri sabon account':'Barka da zuwa';$('nameField').classList.toggle('hidden',!registering);$('authSubmit').textContent=registering?'Yi rajista':'Shiga account';$('authSwitch').textContent=registering?'Kana da account? Shiga':'Ba ka da account? Yi rajista';$('authError').textContent='';}
+$('authSwitch').addEventListener('click',authMode);
+$('authSubmit').addEventListener('click',async()=>{
+ const email=$('email').value.trim(),password=$('password').value, name=$('displayName').value.trim();
+ $('authError').textContent='';
+ if(!email||!password|| (registering&&!name)){ $('authError').textContent='Cika dukkan bayanan da ake buƙata.';return;}
+ $('authSubmit').disabled=true;
+ try{
+  if(registering){const cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});}
+  else await signInWithEmailAndPassword(auth,email,password);
+ }catch(e){$('authError').textContent=authMessage(e.code);}
+ finally{$('authSubmit').disabled=false;}
+});
+function authMessage(code){const map={'auth/email-already-in-use':'Wannan email yana da account.','auth/invalid-email':'Email ɗin bai yi daidai ba.','auth/weak-password':'Password ya yi gajarta.','auth/invalid-credential':'Email ko password ba daidai ba ne.','auth/network-request-failed':'Matsalar network. Sake gwadawa.'};return map[code]||'An samu matsala: '+code;}
+onAuthStateChanged(auth,user=>{currentUser=user;if(user){$('auth').style.display='none';$('app').classList.remove('hidden');showPage('chats');}else{$('app').classList.add('hidden');$('auth').style.display='flex';}});
+window.showPage=(page)=>{
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ const main=$('main');
+ if(page==='chats'){main.innerHTML=`<div class="section-title">Saƙonni <span style="float:right;color:var(--gold);font-size:13px">● Online</span></div><div class="search"><span>⌕</span><input id="search" placeholder="Neman aboki ko saƙo..."></div><div class="filters"><button class="chip active">Duk</button><button class="chip">Unread</button><button class="chip">Favorites</button><button class="chip">Groups</button></div><div class="empty">♛<br><strong>Barka da zuwa SAMALA SP</strong><p>Ka fara gina jerin abokanka. Da zarar an haɗa tsarin users da chats, hirarrakinka za su bayyana a nan.</p></div>`;}
+ else if(page==='calls'){main.innerHTML=`<div class="section-title">Kira</div><div class="panel">☎ <strong>Kiraye-kiraye</strong><p class="muted">Tarihin kira da voice/video calls za su bayyana a nan.</p></div>`;}
+ else if(page==='status'){main.innerHTML=`<div class="section-title">Status</div><div class="panel profile-top"><div class="avatar">ME</div><div><strong>Status nawa</strong><div class="muted">Ƙara hoto, bidiyo ko rubutu</div></div></div><div class="empty">Status na abokanka zai bayyana a nan.</div>`;}
+ else if(page==='groups'){main.innerHTML=`<div class="section-title">Rukunoni</div><div class="panel"><strong>Ƙirƙiri sabon rukuni</strong><p class="muted">Za ka iya ƙara abokai ka fara tattaunawar rukuni idan an haɗa backend.</p></div>`;}
+ else if(page==='settings'){main.innerHTML=`<div class="section-title">Saituna</div><div class="panel profile-top"><div class="bigavatar">♛</div><div><strong>${escapeHtml(currentUser?.displayName||'Mai amfani')}</strong><div class="muted">${escapeHtml(currentUser?.email||'')}</div></div></div><div class="goldline"></div>${setting('♙','Profile nawa','Suna, hoto da username')}${setting('♧','Saiti na Sirri','Last seen, online da profile photo')}${setting('♫','Sauti da Sako','Notification sound')}${setting('⊘','Dukkan Mai Umfani','Blocked users')}${setting('▧','Data da Ajiya','Storage & Data')}${setting('♙','Tsaron Account','Password da kariya')}${setting('☾','Jigon Daren','Dark mode: Kunna')}${setting('?','Taimako','Help & Support')}<div class="panel"><button id="logout" class="primary" style="margin:0">Fita daga account</button></div>`;$('logout').onclick=()=>signOut(auth);}
+};
+function setting(icon,title,sub){return `<div class="setting"><div class="ico">${icon}</div><div class="words"><strong>${title}</strong><small>${sub}</small></div><span class="muted">›</span></div>`;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+window.closeChat=()=>$('chatView').style.display='none';
+window.demoSend=()=>{const v=$('messageInput').value.trim();if(!v)return;const m=$('messages');if(m.querySelector('.empty'))m.innerHTML='';const b=document.createElement('div');b.className='bubble mine';b.textContent=v;m.appendChild(b);$('messageInput').value='';m.scrollTop=m.scrollHeight;};
+</script>
+</body></html>
